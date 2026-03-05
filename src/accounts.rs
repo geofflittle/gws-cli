@@ -68,7 +68,7 @@ pub fn email_to_b64(email: &str) -> String {
 
 /// Path to `accounts.json` inside the config directory.
 pub fn accounts_path() -> PathBuf {
-    crate::auth_commands::config_dir().join("accounts.json")
+    crate::config::config_dir().join("accounts.json")
 }
 
 /// Load the accounts registry from disk. Returns `None` if the file does not

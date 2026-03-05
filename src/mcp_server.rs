@@ -241,7 +241,7 @@ async fn build_tools_list(config: &ServerConfig) -> Result<Vec<Value>, GwsError>
     // 1. Walk core services
     for svc_name in &config.services {
         let (api_name, version) =
-            crate::parse_service_and_version(&[svc_name.to_string()], svc_name)?;
+            crate::services::parse_service_and_version(&[svc_name.to_string()], svc_name)?;
         if let Ok(doc) = crate::discovery::fetch_discovery_document(&api_name, &version).await {
             walk_resources(&doc.name, &doc.resources, &mut tools);
         } else {
@@ -262,7 +262,7 @@ async fn build_compact_tools_list(config: &ServerConfig) -> Result<Vec<Value>, G
 
     for svc_name in &config.services {
         let (api_name, version) =
-            crate::parse_service_and_version(&[svc_name.to_string()], svc_name)?;
+            crate::services::parse_service_and_version(&[svc_name.to_string()], svc_name)?;
 
         // Build description with resource names
         let description = if let Ok(doc) =
@@ -477,7 +477,8 @@ async fn handle_discover(arguments: &Value, config: &ServerConfig) -> Result<Val
         )));
     }
 
-    let (api_name, version) = crate::parse_service_and_version(&[service.to_string()], service)?;
+    let (api_name, version) =
+        crate::services::parse_service_and_version(&[service.to_string()], service)?;
     let doc = crate::discovery::fetch_discovery_document(&api_name, &version).await?;
 
     let resource_name = arguments.get("resource").and_then(|v| v.as_str());
@@ -675,7 +676,7 @@ async fn handle_tools_call(params: &Value, config: &ServerConfig) -> Result<Valu
         }
 
         let (api_name, version) =
-            crate::parse_service_and_version(&[svc_alias.to_string()], svc_alias)?;
+            crate::services::parse_service_and_version(&[svc_alias.to_string()], svc_alias)?;
         let doc = crate::discovery::fetch_discovery_document(&api_name, &version).await?;
 
         let resource = find_resource(&doc.resources, resource_path).ok_or_else(|| {
@@ -714,7 +715,7 @@ async fn handle_tools_call(params: &Value, config: &ServerConfig) -> Result<Valu
     }
 
     let (api_name, version) =
-        crate::parse_service_and_version(&[svc_alias.to_string()], svc_alias)?;
+        crate::services::parse_service_and_version(&[svc_alias.to_string()], svc_alias)?;
     let doc = crate::discovery::fetch_discovery_document(&api_name, &version).await?;
 
     let mut current_resources = &doc.resources;

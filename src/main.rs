@@ -24,6 +24,7 @@ mod auth;
 pub(crate) mod auth_commands;
 mod client;
 mod commands;
+pub(crate) mod config;
 pub(crate) mod credential_store;
 mod discovery;
 mod error;
@@ -34,6 +35,7 @@ mod generate_skills;
 mod helpers;
 mod mcp_server;
 mod oauth_config;
+pub(crate) mod sanitize;
 mod schema;
 mod services;
 mod setup;
@@ -274,27 +276,7 @@ pub fn parse_service_and_version(
     args: &[String],
     first_arg: &str,
 ) -> Result<(String, String), GwsError> {
-    let mut service_arg = first_arg;
-    let mut version_override: Option<String> = None;
-
-    // Check for --api-version flag anywhere in args
-    for i in 0..args.len() {
-        if args[i] == "--api-version" && i + 1 < args.len() {
-            version_override = Some(args[i + 1].clone());
-        }
-    }
-
-    // Support "service:version" syntax on the service arg itself
-    if let Some((svc, ver)) = service_arg.split_once(':') {
-        service_arg = svc;
-        if version_override.is_none() {
-            version_override = Some(ver.to_string());
-        }
-    }
-
-    let (api_name, default_version) = services::resolve_service(service_arg)?;
-    let version = version_override.unwrap_or(default_version);
-    Ok((api_name, version))
+    services::parse_service_and_version(args, first_arg)
 }
 
 pub fn filter_args_for_subcommand(args: &[String]) -> Vec<String> {

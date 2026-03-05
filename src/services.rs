@@ -176,6 +176,35 @@ pub const SERVICES: &[ServiceEntry] = &[
     },
 ];
 
+/// Parses a service name (with optional `:version` suffix) and an `--api-version`
+/// flag from raw CLI args into `(api_name, version)`.
+pub fn parse_service_and_version(
+    args: &[String],
+    first_arg: &str,
+) -> Result<(String, String), GwsError> {
+    let mut service_arg = first_arg;
+    let mut version_override: Option<String> = None;
+
+    // Check for --api-version flag anywhere in args
+    for i in 0..args.len() {
+        if args[i] == "--api-version" && i + 1 < args.len() {
+            version_override = Some(args[i + 1].clone());
+        }
+    }
+
+    // Support "service:version" syntax on the service arg itself
+    if let Some((svc, ver)) = service_arg.split_once(':') {
+        service_arg = svc;
+        if version_override.is_none() {
+            version_override = Some(ver.to_string());
+        }
+    }
+
+    let (api_name, default_version) = resolve_service(service_arg)?;
+    let version = version_override.unwrap_or(default_version);
+    Ok((api_name, version))
+}
+
 /// Resolves a service alias to (api_name, version).
 pub fn resolve_service(name: &str) -> Result<(String, String), GwsError> {
     for entry in SERVICES {
